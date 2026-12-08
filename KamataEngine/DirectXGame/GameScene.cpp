@@ -139,6 +139,16 @@ void GameScene::Update() {
 
 		break;
 	case Phase::kPlay:
+		if (enemies_.empty()) {
+			clearTextWorldTransform_.Initialize();
+			clearTextWorldTransform_.translation_ = player_->GetWorldTransform().translation_;
+			clearTextWorldTransform_.translation_.y += 7;
+			WorldTransformUpdate(clearTextWorldTransform_);
+			uint32_t clearTextTexture = TextureManager::Load("textclear");
+			clearTextSprite_ = Sprite::Create(clearTextTexture, {clearTextWorldTransform_.translation_.x, clearTextWorldTransform_.translation_.y}, {1.0f, 1.0f, 1.0f, 1.0f}, {0.5f,0.5f});
+			fade_->Start(Fade::Status::FadeOut, 3);
+			phase_ = Phase::kFadeOut;
+		}
 
 		// 天球の更新
 		skydome_->Update();
@@ -283,6 +293,7 @@ void GameScene::Draw() {
 		}
 		break;
 	case Phase::kFadeOut:
+		
 		break;
 	}
 

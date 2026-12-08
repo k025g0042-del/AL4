@@ -87,6 +87,9 @@ private:
 	// ステージマネージャー参照用のポインタ
 	StageManager* stageManager_ = nullptr;
 
+	KamataEngine::Sprite* clearTextSprite_;
+	KamataEngine::WorldTransform clearTextWorldTransform_;
+
 public:
 	~GameScene();
 
