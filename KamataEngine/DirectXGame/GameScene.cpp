@@ -140,12 +140,8 @@ void GameScene::Update() {
 		break;
 	case Phase::kPlay:
 		if (enemies_.empty()) {
-			clearTextWorldTransform_.Initialize();
-			clearTextWorldTransform_.translation_ = player_->GetWorldTransform().translation_;
-			clearTextWorldTransform_.translation_.y += 7;
-			WorldTransformUpdate(clearTextWorldTransform_);
-			uint32_t clearTextTexture = TextureManager::Load("textclear");
-			clearTextSprite_ = Sprite::Create(clearTextTexture, {clearTextWorldTransform_.translation_.x, clearTextWorldTransform_.translation_.y}, {1.0f, 1.0f, 1.0f, 1.0f}, {0.5f,0.5f});
+			uint32_t clearTextTexture = TextureManager::Load("textclear.png");
+			clearTextSprite_ = Sprite::Create(clearTextTexture, {640.0f,450.0f}, {1.0f, 1.0f, 1.0f, 1.0f}, {0.5f,0.5f});
 			fade_->Start(Fade::Status::FadeOut, 3);
 			phase_ = Phase::kFadeOut;
 		}
@@ -293,7 +289,10 @@ void GameScene::Draw() {
 		}
 		break;
 	case Phase::kFadeOut:
-		
+		if (!player_->IsDead()) {
+			clearTextSprite_->Draw();
+			player_->Draw();
+		}
 		break;
 	}
 
@@ -307,18 +306,25 @@ void GameScene::Draw() {
 		hitEffect->Draw();
 	}
 
-	// ブロックの描画
-	/*for (std::vector<WorldTransform*>& worldTransformBlockLine : worldTransformBlocks_) {
-	    for (WorldTransform* worldTransformBlock : worldTransformBlockLine) {
-	        if (!worldTransformBlock) {
-	            continue;
-	        }
 
-	        block_->Draw(*worldTransformBlock, camera_);
-	    }
-	}*/
 
 	Model::PostDraw();
+
+	Sprite::PreDraw();
+
+	switch (phase_) {
+	case Phase::kFadeIn:
+	case GameScene::Phase::kPlay:
+	case GameScene::Phase::kDeath:
+		break;
+	case Phase::kFadeOut:
+		if (!player_->IsDead()) {
+			clearTextSprite_->Draw();
+		}
+		break;
+	}
+
+	Sprite::PostDraw();
 
 	// フェードの描画
 	fade_->Draw();
