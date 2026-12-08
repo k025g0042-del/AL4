@@ -4,19 +4,33 @@
 using namespace KamataEngine;
 
 void TitleScene::Initialize() {
-	title_ = Model::CreateFromOBJ("titleAction", true);
+	uint32_t titleTexture = TextureManager::Load("titleText.png");
+	uint32_t startTexture = TextureManager::Load("startText.png");
+
 	// カメラの初期化
 	camera_.farZ = 1080.0f;
 	camera_.Initialize();
-	// ワールドトランスフォームの初期化
-	worldTransform_.Initialize();
-	worldTransform_.translation_ = {-20, 0, 0};
+
+	position_ = {640.0f, 200.0f};
+
+	title_ = Sprite::Create(titleTexture, position_, {1.0f, 1.0f, 1.0f, 1.0f}, {0.5f, 0.5f});
+	start_ = Sprite::Create(startTexture, {640.0f, 500.0f}, {1.0f, 1.0f, 1.0f, 1.0f}, {0.5f, 0.5f});
 
 	// フェードの初期化
 	fade_ = new Fade();
 	fade_->Initialize();
 
 	fade_->Start(Fade::Status::FadeIn, 3);
+
+	modelSkydome_ = Model::CreateFromOBJ("skyField", true);
+	groundModel_ = Model::CreateFromOBJ("groundField", true);
+
+
+	// 天球の作成
+	skydome_ = new Skydome();
+
+	// 天球の初期化
+	skydome_->Initialize(modelSkydome_,groundModel_, &camera_);
 }
 
 void TitleScene::Update() {
@@ -47,23 +61,30 @@ void TitleScene::Update() {
 		break;
 	}
 
-	worldTransform_.translation_.y += speed_;
+	position_.y += speed_;
 
-	if (worldTransform_.translation_.y >= 5.0f) {
+	if (position_.y >= 250.0f) {
 		speed_ *= -1;
-	} else if (worldTransform_.translation_.y <= 0.0f) {
+	} else if (position_.y <= 150.0f) {
 		speed_ *= -1;
 	}
 
-	WorldTransformUpdate(worldTransform_);
+	title_->SetPosition(position_);
 }
 
 void TitleScene::Draw() {
 	Model::PreDraw();
 
-	title_->Draw(worldTransform_, camera_);
+	skydome_->Draw();
 
 	Model::PostDraw();
+
+	Sprite::PreDraw();
+
+	title_->Draw();
+	start_->Draw();
+
+	Sprite::PostDraw();
 
 	fade_->Draw();
 }
