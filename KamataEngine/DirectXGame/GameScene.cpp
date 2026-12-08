@@ -12,7 +12,7 @@ void GameScene::Initialize(StageManager* stageDataManager) {
 	stageManager_ = stageDataManager;
 
 	// 3Dモデルの生成
-	model_ = Model::CreateFromOBJ("player1", true);
+	model_ = Model::CreateFromOBJ("playerOnrush", true);
 
 	enemyModel_ = Model::CreateFromOBJ("enemy", true);
 
