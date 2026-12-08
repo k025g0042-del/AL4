@@ -194,6 +194,7 @@ xcopy "$(ProjectDir)..\External\KamataEngine\shaders" "$(ProjectDir)Resources\En
     <ClCompile Include="Skydome.cpp" />
     <ClCompile Include="StageManager.cpp" />
     <ClCompile Include="TitleScene.cpp" />
+    <ClCompile Include="Vector.cpp" />
     <ClCompile Include="WorldTransformUpDate.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -212,6 +213,7 @@ xcopy "$(ProjectDir)..\External\KamataEngine\shaders" "$(ProjectDir)Resources\En
     <ClInclude Include="Skydome.h" />
     <ClInclude Include="StageManager.h" />
     <ClInclude Include="TitleScene.h" />
+    <ClInclude Include="Vector.h" />
     <ClInclude Include="WorldTransformUpDate.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

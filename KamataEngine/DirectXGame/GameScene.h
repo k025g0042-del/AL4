@@ -15,9 +15,6 @@ class StageManager;
 // ゲームシーン
 class GameScene {
 private:
-	// テクスチャハンドル
-	// uint32_t textureHandle_ = 0;
-
 	// 3Dモデル
 	KamataEngine::Model* model_ = nullptr;
 
@@ -29,8 +26,9 @@ private:
 
 	KamataEngine::Model* modelSkydome_ = nullptr;
 
-	KamataEngine::Model* hitEffectModel_ = nullptr;
+	KamataEngine::Model* groundModel_ = nullptr;
 
+	KamataEngine::Model* hitEffectModel_ = nullptr;
 
 	// カメラ
 	KamataEngine::Camera camera_;
@@ -86,7 +84,7 @@ private:
 	// リロード要求フラグ
 	bool reloadRequested_ = false;
 
-	//ステージマネージャー参照用のポインタ
+	// ステージマネージャー参照用のポインタ
 	StageManager* stageManager_ = nullptr;
 
 public:

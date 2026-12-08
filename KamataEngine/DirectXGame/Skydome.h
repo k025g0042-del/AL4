@@ -3,11 +3,13 @@
 
 class Skydome {
 private:
-	//ワールド変換データ
+	// ワールド変換データ
 	KamataEngine::WorldTransform worldTransform_;
 
-	//モデル
+	// モデル
 	KamataEngine::Model* model_ = nullptr;
+
+	KamataEngine::Model* groundModel_ = nullptr;
 
 	// テクスチャハンドル
 	uint32_t textureHandle_ = 0u;
@@ -19,7 +21,7 @@ public:
 	/// <summary>
 	/// 初期化
 	/// </summary>
-	void Initialize(KamataEngine::Model* model, KamataEngine::Camera* camera);
+	void Initialize(KamataEngine::Model* model, KamataEngine::Model* groundModel, KamataEngine::Camera* camera);
 
 	/// <summary>
 	/// 更新

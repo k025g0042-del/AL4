@@ -2,13 +2,15 @@
 
 using namespace KamataEngine;
 
-void Skydome::Initialize(Model* model, Camera* camera) {
+void Skydome::Initialize(Model* model, KamataEngine::Model* groundModel, Camera* camera) {
 	// NULLポイントチェック
 #ifdef _DEBUG
 	assert(model);
 #endif // _DEBUG
 
 	model_ = model;
+
+	groundModel_ = groundModel;
 
 	camera_ = camera;
 
@@ -24,4 +26,5 @@ void Skydome::Update() {
 void Skydome::Draw() {
 	// 3Dモデル描画
 	model_->Draw(worldTransform_, *camera_);
+	groundModel_->Draw(worldTransform_, *camera_);
 }

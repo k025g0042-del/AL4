@@ -91,19 +91,19 @@ void Player::Update() {
 	}
 
 	// マップ衝突チェック
-	MapCollisionDecision(collisionMapInfo);
+	//MapCollisionDecision(collisionMapInfo);
 
 	// 移動
 	JudgmentResultMovement(collisionMapInfo);
 
 	// 天井接触処理
-	CeilingHitProcess(collisionMapInfo);
+	//CeilingHitProcess(collisionMapInfo);
 
 	// 壁接触処理
-	WallTouch(collisionMapInfo);
+	//WallTouch(collisionMapInfo);
 
 	// 接地状態の切り替え
-	GroundSwitching(collisionMapInfo);
+	// GroundSwitching(collisionMapInfo);
 
 	// 行列の更新
 	WorldTransformUpdate(worldTransform_);
@@ -117,72 +117,95 @@ void Player::Draw() {
 
 void Player::MoveInput() {
 	// 移動入力
-	// 接地状態
-	if (onGround_) {
-
-		// 左右移動操作
-		if (Input::GetInstance()->PushKey(DIK_RIGHT) || Input::GetInstance()->PushKey(DIK_LEFT)) {
-			// 左右加速
-			Vector3 acceleration = {};
-			if (Input::GetInstance()->PushKey(DIK_RIGHT)) {
-				// 左移動中の右入力
-				if (velocity_.x < 0.0f) {
-					// 速度と逆方向に入力中は急ブレーキ
-					velocity_.x *= (1.0f - kAttenuation);
-				}
-
-				acceleration.x += kAcceleration;
-
-				if (lrDirection_ != LRDirection::kRight) {
-					lrDirection_ = LRDirection::kRight;
-					turnFirstRotationY_ = static_cast<float>(LRDirection::kLeft);
-					turnTimer_ = kTimeTurn;
-				}
-
-			} else if (Input::GetInstance()->PushKey(DIK_LEFT)) {
-				// 右移動中の左入力
-				if (velocity_.x > 0.0f) {
-					// 速度と逆方向に入力中は急ブレーキ
-					velocity_.x *= (1.0f - kAttenuation);
-				}
-
-				acceleration.x -= kAcceleration;
-
-				if (lrDirection_ != LRDirection::kLeft) {
-					lrDirection_ = LRDirection::kLeft;
-					turnFirstRotationY_ = static_cast<float>(LRDirection::kRight);
-					turnTimer_ = kTimeTurn;
-				}
+	
+	// X軸移動操作
+	if (Input::GetInstance()->PushKey(DIK_RIGHT) || Input::GetInstance()->PushKey(DIK_LEFT)) {
+		// 左右加速
+		Vector3 acceleration = {};
+		if (Input::GetInstance()->PushKey(DIK_RIGHT)) {
+			// 左移動中の右入力
+			if (velocity_.x < 0.0f) {
+				// 速度と逆方向に入力中は急ブレーキ
+				velocity_.x *= (1.0f - kAttenuation);
 			}
 
-			// 加速/減速
-			velocity_.x += acceleration.x;
+			acceleration.x += kAcceleration;
 
-			// 最大速度制限
-			velocity_.x = std::clamp(velocity_.x, -kLimitRunSpeed, kLimitRunSpeed);
-		} else {
-			// 非入力時は移動減衰をかける
-			velocity_.x *= (1.0f - kAttenuation);
+			if (lrDirection_ != LRDirection::kRight) {
+				lrDirection_ = LRDirection::kRight;
+				turnFirstRotationY_ = static_cast<float>(LRDirection::kLeft);
+				turnTimer_ = kTimeTurn;
+			}
+
+		} else if (Input::GetInstance()->PushKey(DIK_LEFT)) {
+			// 右移動中の左入力
+			if (velocity_.x > 0.0f) {
+				// 速度と逆方向に入力中は急ブレーキ
+				velocity_.x *= (1.0f - kAttenuation);
+			}
+
+			acceleration.x -= kAcceleration;
+
+			if (lrDirection_ != LRDirection::kLeft) {
+				lrDirection_ = LRDirection::kLeft;
+				turnFirstRotationY_ = static_cast<float>(LRDirection::kRight);
+				turnTimer_ = kTimeTurn;
+			}
 		}
 
-		// ジャンプ
-		if (Input::GetInstance()->PushKey(DIK_UP)) {
-			// ジャンプ初速
-			velocity_.x += 0.0f;
-			velocity_.y += kJumpAcceleration;
-			velocity_.z += 0.0f;
-		}
+		// 加速/減速
+		velocity_.x += acceleration.x;
 
+		// 最大速度制限
+		velocity_.x = std::clamp(velocity_.x, -kLimitRunSpeed, kLimitRunSpeed);
 	} else {
-		// 空中
+		// 非入力時は移動減衰をかける
+		velocity_.x *= (1.0f - kAttenuation);
+	}
 
-		// 落下速度
-		velocity_.x += 0.0f;
-		velocity_.y += -kGravityAcceleration;
-		velocity_.z += 0.0f;
+	// Z軸移動操作
+	if (Input::GetInstance()->PushKey(DIK_UP) || Input::GetInstance()->PushKey(DIK_DOWN)) {
+		// 前後加速
+		Vector3 acceleration = {};
+		if (Input::GetInstance()->PushKey(DIK_UP)) {
+			// 左移動中の右入力
+			if (velocity_.z < 0.0f) {
+				// 速度と逆方向に入力中は急ブレーキ
+				velocity_.z *= (1.0f - kAttenuation);
+			}
 
-		// 落下速度制限
-		velocity_.y = std::max(velocity_.y, -kLimitFallSpeed);
+			acceleration.z += kAcceleration;
+
+			/*if (lrDirection_ != LRDirection::kRight) {
+				lrDirection_ = LRDirection::kRight;
+				turnFirstRotationY_ = static_cast<float>(LRDirection::kLeft);
+				turnTimer_ = kTimeTurn;
+			}*/
+
+		} else if (Input::GetInstance()->PushKey(DIK_DOWN)) {
+			// 右移動中の左入力
+			if (velocity_.z > 0.0f) {
+				// 速度と逆方向に入力中は急ブレーキ
+				velocity_.z *= (1.0f - kAttenuation);
+			}
+
+			acceleration.z -= kAcceleration;
+
+			/*if (lrDirection_ != LRDirection::kLeft) {
+				lrDirection_ = LRDirection::kLeft;
+				turnFirstRotationY_ = static_cast<float>(LRDirection::kRight);
+				turnTimer_ = kTimeTurn;
+			}*/
+		}
+
+		// 加速/減速
+		velocity_.z += acceleration.z;
+
+		// 最大速度制限
+		velocity_.z = std::clamp(velocity_.z, -kLimitRunSpeed, kLimitRunSpeed);
+	} else {
+		// 非入力時は移動減衰をかける
+		velocity_.z *= (1.0f - kAttenuation);
 	}
 }
 

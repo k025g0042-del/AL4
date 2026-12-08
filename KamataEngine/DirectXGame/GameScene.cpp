@@ -2,13 +2,13 @@
 #include "2d/ImGuiManager.h"
 #include "AABBClass.h"
 #include "Calculation.h"
-#include "WorldTransformUpDate.h"
 #include "StageManager.h"
+#include "WorldTransformUpDate.h"
 
 using namespace KamataEngine;
 
 void GameScene::Initialize(StageManager* stageDataManager) {
-	//引数をメンバ変数に記録する
+	// 引数をメンバ変数に記録する
 	stageManager_ = stageDataManager;
 
 	// 3Dモデルの生成
@@ -18,7 +18,9 @@ void GameScene::Initialize(StageManager* stageDataManager) {
 
 	block_ = Model::CreateFromOBJ("brick", true);
 
-	modelSkydome_ = Model::CreateFromOBJ("celestialSphere", true);
+	modelSkydome_ = Model::CreateFromOBJ("skyField", true);
+
+	groundModel_ = Model::CreateFromOBJ("groundField", true);
 
 	deathParticleModel_ = Model::CreateFromOBJ("deathParticle", true);
 
@@ -33,13 +35,13 @@ void GameScene::Initialize(StageManager* stageDataManager) {
 	// マップチップフィールドの生成
 	mapChipField_ = new MapChipField;
 
-	//現在のステージデータを取得する
+	// 現在のステージデータを取得する
 	const StageData& stageData = stageManager_->GetCurrentStageData();
 
-	//ステージファイルパスの生成
+	// ステージファイルパスの生成
 	std::string stageFileName = "Resources/fields/" + stageData.name + ".csv ";
 
-	//ステージファイルの読み込み
+	// ステージファイルの読み込み
 	mapChipField_->LoadMapChipCsv(stageFileName);
 
 	GenerateFieldObjects();
@@ -62,7 +64,7 @@ void GameScene::Initialize(StageManager* stageDataManager) {
 	skydome_ = new Skydome();
 
 	// 天球の初期化
-	skydome_->Initialize(modelSkydome_, &camera_);
+	skydome_->Initialize(modelSkydome_, groundModel_, &camera_);
 
 	// 追従カメラの生成
 	cameraFollow_ = new CameraController();
@@ -146,7 +148,7 @@ void GameScene::Update() {
 
 		// エネミーの更新
 		for (Enemy* enemy : enemies_) {
-			enemy->Update();
+			enemy->Update(player_);
 		}
 
 		// エフェクトの更新
@@ -197,14 +199,13 @@ void GameScene::Update() {
 
 		// エネミーの更新
 		for (Enemy* enemy : enemies_) {
-			enemy->Update();
+			enemy->Update(player_);
 		}
 
 		// エフェクトの更新
 		for (HitEffect* hitEffect : hitEffects_) {
 			hitEffect->Update();
 		}
-
 
 		// デスパーティクルの更新
 		if (isDeathParticleBeing_) {
@@ -237,7 +238,7 @@ void GameScene::Update() {
 
 		// エネミーの更新
 		for (Enemy* enemy : enemies_) {
-			enemy->Update();
+			enemy->Update(player_);
 		}
 
 		break;
@@ -296,15 +297,15 @@ void GameScene::Draw() {
 	}
 
 	// ブロックの描画
-	for (std::vector<WorldTransform*>& worldTransformBlockLine : worldTransformBlocks_) {
-		for (WorldTransform* worldTransformBlock : worldTransformBlockLine) {
-			if (!worldTransformBlock) {
-				continue;
-			}
+	/*for (std::vector<WorldTransform*>& worldTransformBlockLine : worldTransformBlocks_) {
+	    for (WorldTransform* worldTransformBlock : worldTransformBlockLine) {
+	        if (!worldTransformBlock) {
+	            continue;
+	        }
 
-			block_->Draw(*worldTransformBlock, camera_);
-		}
-	}
+	        block_->Draw(*worldTransformBlock, camera_);
+	    }
+	}*/
 
 	Model::PostDraw();
 

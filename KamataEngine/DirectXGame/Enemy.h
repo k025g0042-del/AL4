@@ -26,7 +26,7 @@ private:
 	KamataEngine::Camera* camera_ = nullptr;
 
 	// 歩行の速さ
-	static inline const float kWalkSpeed = 0.01f;
+	static inline const float kWalkSpeed = 0.05f;
 
 	// 速度
 	KamataEngine::Vector3 velocity_ = {};
@@ -67,7 +67,7 @@ private:
 public:
 	void Initialize(KamataEngine::Model* model, KamataEngine::Camera* camera, const KamataEngine::Vector3& position);
 
-	void Update();
+	void Update(Player* player);
 
 	void Draw();
 
@@ -94,7 +94,7 @@ public:
 	/// <summary>
 	/// 歩行行動更新
 	/// </summary>
-	void BehaviorWalkUpdate();
+	void BehaviorWalkUpdate(Player* player);
 
 	/// <summary>
 	/// 歩行行動初期化

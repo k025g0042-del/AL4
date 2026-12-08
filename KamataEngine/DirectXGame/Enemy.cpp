@@ -4,15 +4,15 @@
 #include <numbers>
 #define _USE_MATH_DEFINES
 #include "Easing.h"
+#include "GameScene.h"
 #include "MathFunction.h"
 #include "Player.h"
 #include <math.h>
-#include"GameScene.h"
-
+#include"Vector.h"
 
 using namespace KamataEngine;
 
-void Enemy::Initialize(Model* model, Camera* camera, const Vector3& position) {
+void Enemy::Initialize(Model* model, Camera* camera, const KamataEngine::Vector3& position) {
 	// NULLポイントチェック
 	assert(model);
 
@@ -27,7 +27,7 @@ void Enemy::Initialize(Model* model, Camera* camera, const Vector3& position) {
 	worldTransform_.rotation_.y = std::numbers::pi_v<float> / 1.0f;
 
 	// 速度を設定する
-	velocity_ = {-kWalkSpeed, 0, 0};
+	velocity_ = {kWalkSpeed, kWalkSpeed, kWalkSpeed};
 
 	walkTimer_ = 0.0f;
 
@@ -35,7 +35,7 @@ void Enemy::Initialize(Model* model, Camera* camera, const Vector3& position) {
 	WorldTransformUpdate(worldTransform_);
 }
 
-void Enemy::Update() {
+void Enemy::Update(Player* player) {
 
 	// Behavior遷移
 	if (behaviorRequest_ != Behavior::kUnknown) {
@@ -64,7 +64,7 @@ void Enemy::Update() {
 	switch (behavior_) {
 	case Behavior::kWalk:
 
-		BehaviorWalkUpdate();
+		BehaviorWalkUpdate(player);
 
 		break;
 	case Behavior::kDeath:
@@ -85,7 +85,7 @@ void Enemy::Draw() {
 
 KamataEngine::Vector3 Enemy::GetWorldPosition() {
 	// ワールド座標を入れる関数
-	Vector3 worldPos;
+	KamataEngine::Vector3 worldPos;
 
 	// ワールド行列の平行移動成分を取得(ワールド座標)
 	worldPos.x = worldTransform_.matWorld_.m[3][0];
@@ -96,7 +96,7 @@ KamataEngine::Vector3 Enemy::GetWorldPosition() {
 }
 
 AABBClass::AABB Enemy::GetAABB() {
-	Vector3 worldPos = GetWorldPosition();
+	KamataEngine::Vector3 worldPos = GetWorldPosition();
 
 	AABBClass::AABB aabb;
 
@@ -117,27 +117,39 @@ void Enemy::OnCollision(Player* player) {
 		// 敵の振る舞いをデス演出に変更
 		behaviorRequest_ = Behavior::kDeath;
 
-		//敵と自キャラの中間位置にエフェクトを生成
-		Vector3 effectPos;
+		// 敵と自キャラの中間位置にエフェクトを生成
+		KamataEngine::Vector3 effectPos;
 		effectPos.x = (worldTransform_.translation_.x + player->GetWorldTransformX()) / 2.0f;
 		effectPos.y = (worldTransform_.translation_.y + player->GetWorldTransformY()) / 2.0f;
 		effectPos.z = (worldTransform_.translation_.z + player->GetWorldTransformZ()) / 2.0f;
 		gameScene_->CreateHitEffect(effectPos);
 	}
 }
-void Enemy::BehaviorWalkUpdate() {
-	// タイマーを加算
-	walkTimer_ += 1.0f / 60.0f;
+void Enemy::BehaviorWalkUpdate(Player* player) {
+	//// タイマーを加算
+	// walkTimer_ += 1.0f / 60.0f;
 
-	// 回転アニメーション
-	float param = std::sin(static_cast<float>(M_PI * 2) * (walkTimer_ / kWalkMotionTime));
-	float degree = kWalkMotionAngleStart + kWalkMotionAngleEnd * (param + 1.0f) / 2.0f;
-	worldTransform_.rotation_.z = MathFunction::DegreeToRadian(degree);
+	//// 回転アニメーション
+	// float param = std::sin(static_cast<float>(M_PI * 2) * (walkTimer_ / kWalkMotionTime));
+	// float degree = kWalkMotionAngleStart + kWalkMotionAngleEnd * (param + 1.0f) / 2.0f;
+	// worldTransform_.rotation_.z = MathFunction::DegreeToRadian(degree);
+
+	KamataEngine::Vector3 direction;
+	direction.x = player->GetWorldPosition().x - worldTransform_.translation_.x;
+	direction.y = player->GetWorldPosition().y - worldTransform_.translation_.y;
+	direction.z = player->GetWorldPosition().z - worldTransform_.translation_.z;
+
+	float length = std::sqrtf(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
+
+	KamataEngine::Vector3 normalize;
+	normalize.x = direction.x / length;
+	normalize.y = direction.y / length;
+	normalize.z = direction.z / length;
 
 	// 移動
-	worldTransform_.translation_.x += velocity_.x;
-	worldTransform_.translation_.y += velocity_.y;
-	worldTransform_.translation_.z += velocity_.z;
+	worldTransform_.translation_.x += normalize.x * velocity_.x;
+	worldTransform_.translation_.y += normalize.y * velocity_.y;
+	worldTransform_.translation_.z += normalize.z * velocity_.z;
 }
 
 void Enemy::BehaviorWalkInitialize() {

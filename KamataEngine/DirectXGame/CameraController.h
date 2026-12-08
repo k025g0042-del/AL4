@@ -23,7 +23,7 @@ private:
 	Player* target_ = nullptr;
 	
 	//追従対象とカメラ座標の差(オフセット)
-	KamataEngine::Vector3 targetOffset_{0, 0, -15.0f};
+	KamataEngine::Vector3 targetOffset_{0.0f, 10.0f, -20.0f};
 
 	//カメラ移動範囲
 	Rect movableArea_ = {0, 100, 0, 100};
@@ -32,7 +32,7 @@ private:
 	KamataEngine::Vector3 markPosition;
 
 	//座標補間割合
-	static inline const float kInterpolationRate = 0.8f;
+	static inline const float kInterpolationRate = 0.0f;
 
 	// 速度掛け率
 	static inline const float kVelocityBias = 10.0f;
